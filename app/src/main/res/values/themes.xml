@@ -1,0 +1,4 @@
+<resources>
+    <!-- Sistem teması: başlık çubuğu yok. Renkleri Compose MaterialTheme belirler. -->
+    <style name="Theme.Launchpad" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

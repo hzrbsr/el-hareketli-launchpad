@@ -1,0 +1,12 @@
+*.iml
+.gradle
+.kotlin
+/local.properties
+/.idea
+/launchpad_duvar_izni.ps1
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
