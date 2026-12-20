@@ -1,7 +1,9 @@
 package com.example.launchpad
 
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
@@ -17,6 +19,7 @@ object SunucuIstegi {
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
+    private val jsonTuru = "application/json; charset=utf-8".toMediaType()
 
     // "192.168.1.25" + "8000" + "/api/state" -> "http://192.168.1.25:8000/api/state"
     // Kullanıcı adresin başına http:// yazsa bile doğru adres üretilir.
@@ -30,6 +33,12 @@ object SunucuIstegi {
         val cevap = gonder(istekKurucu(ip, port, token, "/api/state").get())
         if (!cevap.basarili) return cevap
         return cevap.copy(mesaj = durumMesaji(cevap.govde))
+    }
+
+    // POST /api/pads/{id}/trigger: pad sesini çaldırır.
+    fun padTetikle(ip: String, port: String, token: String, padId: Int): Cevap {
+        val govde = """{"velocity":1.0}""".toRequestBody(jsonTuru)
+        return gonder(istekKurucu(ip, port, token, "/api/pads/$padId/trigger").post(govde))
     }
 
     // Token başlığını ekleyen ortak istek kurucusu.
