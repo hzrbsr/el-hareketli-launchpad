@@ -1,6 +1,7 @@
 package com.example.launchpad
 
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -39,6 +40,26 @@ object SunucuIstegi {
     fun padTetikle(ip: String, port: String, token: String, padId: Int): Cevap {
         val govde = """{"velocity":1.0}""".toRequestBody(jsonTuru)
         return gonder(istekKurucu(ip, port, token, "/api/pads/$padId/trigger").post(govde))
+    }
+
+    // GET /api/library: yüklü seslerin listesini getirir.
+    fun kitaplikGetir(ip: String, port: String, token: String): Cevap {
+        return gonder(istekKurucu(ip, port, token, "/api/library").get())
+    }
+
+    // PUT /api/pads/{id}: padın sesini değiştirir ({"sample_id": "..."}).
+    fun padaAta(ip: String, port: String, token: String, padId: Int, sampleId: String): Cevap {
+        val govde = JSONObject().put("sample_id", sampleId).toString().toRequestBody(jsonTuru)
+        return gonder(istekKurucu(ip, port, token, "/api/pads/$padId").put(govde))
+    }
+
+    // POST /api/library/upload: seçilen ses dosyasını multipart ("file" alanı) olarak yükler.
+    fun sesYukle(ip: String, port: String, token: String, dosyaAdi: String, baytlar: ByteArray): Cevap {
+        val govde = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("file", dosyaAdi, baytlar.toRequestBody("application/octet-stream".toMediaType()))
+            .build()
+        return gonder(istekKurucu(ip, port, token, "/api/library/upload").post(govde))
     }
 
     // Token başlığını ekleyen ortak istek kurucusu.

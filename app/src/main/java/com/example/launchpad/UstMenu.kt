@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-// Üst menü: Bağlantı / Pad ekranları arasında geçiş yapmayı sağlar.
+// Üst menü: Bağlantı / Pad / Müzik ekranları arasında geçiş yapmayı sağlar.
 @Composable
 fun UstMenu(viewModel: AnaViewModel) {
     Row(
@@ -21,6 +21,7 @@ fun UstMenu(viewModel: AnaViewModel) {
     ) {
         MenuSekmesi("Bağlantı", viewModel.ekran == "baglanti") { viewModel.ekranDegistir("baglanti") }
         MenuSekmesi("Pad", viewModel.ekran == "pad") { viewModel.ekranDegistir("pad") }
+        MenuSekmesi("Müzik", viewModel.ekran == "muzik") { viewModel.ekranDegistir("muzik") }
     }
 }
 

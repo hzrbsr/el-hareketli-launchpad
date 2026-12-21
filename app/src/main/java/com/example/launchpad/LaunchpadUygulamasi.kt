@@ -17,8 +17,8 @@ fun LaunchpadUygulamasi(viewModel: AnaViewModel = viewModel()) {
         // Durum çubuğunun altına içerik girmesin diye systemBarsPadding kullanılır.
         Surface(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
             Column(Modifier.fillMaxSize()) {
-                // Üst menü Pad ekranında görünür; Bağlantı ve QR ekranlarında gizlenir.
-                if (viewModel.ekran == "pad") {
+                // Üst menü Pad ve Müzik ekranlarında görünür; Bağlantı ve QR ekranlarında gizlenir.
+                if (viewModel.ekran == "pad" || viewModel.ekran == "muzik") {
                     UstMenu(viewModel)
                 }
                 Box(Modifier.fillMaxSize()) {
@@ -26,6 +26,7 @@ fun LaunchpadUygulamasi(viewModel: AnaViewModel = viewModel()) {
                     when (viewModel.ekran) {
                         "qr" -> QrTarayiciEkrani(viewModel)
                         "pad" -> PadEkrani(viewModel)
+                        "muzik" -> MuzikEkrani(viewModel)
                         else -> BaglantiEkrani(viewModel)
                     }
                 }

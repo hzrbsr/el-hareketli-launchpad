@@ -13,10 +13,10 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 // Uygulamanın tek ViewModel'i: bağlantıyı, açık ekranı ve padleri tutar.
-// Ağ istekleri SunucuIstegi'ne devredilir.
+// Müzik işleri MuzikYonetici'ye, ağ istekleri SunucuIstegi'ne devredilir.
 class AnaViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
 
-    // Açık olan ekran: "baglanti", "qr" veya "pad".
+    // Açık olan ekran: "baglanti", "qr", "pad" veya "muzik".
     var ekran by mutableStateOf("baglanti")
         private set
 
@@ -46,6 +46,14 @@ class AnaViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
     // Kayıtlı ayarları okumak ve yazmak için depo.
     private val depo = AyarlarDeposu(uygulama)
 
+    // Müzik ekranının işlerini yapan yardımcı: liste, yükleme ve pad atama burada tutulur.
+    val muzik = MuzikYonetici(
+        uygulama, viewModelScope,
+        baglanti = { Triple(ip, port, token) },
+        hataBildir = { uyari = it },
+        degisti = { padAdlariniGuncelle() }
+    )
+
     // ViewModel oluşunca daha önce kaydedilmiş bilgileri alanlara yazar.
     init {
         ip = depo.ipOku()
@@ -53,9 +61,10 @@ class AnaViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
         token = depo.tokenOku()
     }
 
-    // Üst menüden veya butonlardan ekran değiştirir.
+    // Üst menüden veya butonlardan ekran değiştirir; müzik ekranına geçince listeyi yeniler.
     fun ekranDegistir(yeni: String) {
         ekran = yeni
+        if (yeni == "muzik") muzik.yenile()
     }
 
     // QR koddan okunan bilgileri alanlara yazar ve hemen bağlanmayı dener.
@@ -85,10 +94,11 @@ class AnaViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
             mesaj = cevap.mesaj
             if (cevap.basarili) {
                 depo.kaydet(ip, port, token)
-                padler = JsonCozucu.padler(cevap.govde)
+                padler = JsonCozucu.padler(cevap.govde, muzik.sesler)
                 uyari = ""
                 canliDinle()
                 ekran = "pad"
+                muzik.yenile()
             }
         }
     }
@@ -112,8 +122,8 @@ class AnaViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
         viewModelScope.launch {
             when (tur) {
                 "pad_triggered" -> padParlat(payload.optInt("pad_id", -1))
-                "pad_updated" -> payload.optJSONObject("pad")?.let { padDegistir(JsonCozucu.padCoz(it)) }
-                "state" -> padler = JsonCozucu.padler(payload.toString())
+                "pad_updated" -> payload.optJSONObject("pad")?.let { padDegistir(JsonCozucu.padCoz(it, muzik.sesler)) }
+                "state" -> padler = JsonCozucu.padler(payload.toString(), muzik.sesler)
             }
         }
     }
@@ -121,6 +131,13 @@ class AnaViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
     // Listedeki bir padi yenisiyle değiştirir (numara aynı olanı bulur).
     private fun padDegistir(yeni: Pad) {
         padler = padler.map { if (it.no == yeni.no) yeni else it }
+    }
+
+    // Müzik listesi değişince padlerin altındaki müzik adlarını günceller.
+    private fun padAdlariniGuncelle() {
+        padler = padler.map { pad ->
+            pad.copy(sesAdi = muzik.sesler.firstOrNull { it.id == pad.sampleId }?.ad ?: "")
+        }
     }
 
     // Bir padi kısa süre (350 ms) parlatır; süre bitince eski rengine döner.
@@ -139,5 +156,10 @@ class AnaViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
             val cevap = withContext(Dispatchers.IO) { SunucuIstegi.padTetikle(ip, port, token, no) }
             if (cevap.basarili) padParlat(no) else uyari = cevap.mesaj
         }
+    }
+
+    // Seçilen müziği verilen pada atar; pad ekranındaki etiket ve müzik adı güncellenir.
+    fun seseAta(padNo: Int, sesId: String) {
+        muzik.ata(padNo, sesId) { padJson -> padDegistir(JsonCozucu.padCoz(padJson, muzik.sesler)) }
     }
 }

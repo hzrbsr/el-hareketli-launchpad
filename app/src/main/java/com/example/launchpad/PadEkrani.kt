@@ -49,7 +49,7 @@ fun PadEkrani(viewModel: AnaViewModel) {
     }
 }
 
-// Tek bir pad kutusunu çizer: numara ve etiket.
+// Tek bir pad kutusunu çizer: numara, etiket ve atanmış müzik adı.
 @Composable
 private fun PadKutusu(pad: Pad, parlak: Boolean, tikla: () -> Unit) {
     val renk = renkCoz(pad.renk)
@@ -69,6 +69,10 @@ private fun PadKutusu(pad: Pad, parlak: Boolean, tikla: () -> Unit) {
         ) {
             Text("P%02d".format(pad.no + 1), fontSize = 10.sp, color = yaziRengi.copy(alpha = 0.85f))
             Text(pad.etiket, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = yaziRengi, maxLines = 1)
+            // Pada müzik atanmışsa etiketin altında müziğin adı görünür.
+            if (pad.sesAdi.isNotEmpty()) {
+                Text(pad.sesAdi, fontSize = 10.sp, color = yaziRengi.copy(alpha = 0.9f), maxLines = 1)
+            }
         }
     }
 }
